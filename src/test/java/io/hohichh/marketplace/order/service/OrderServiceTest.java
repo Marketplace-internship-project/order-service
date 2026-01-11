@@ -6,6 +6,7 @@ import io.hohichh.marketplace.order.dto.item.NewOrderItemDto;
 import io.hohichh.marketplace.order.dto.product.ProductDto;
 import io.hohichh.marketplace.order.exception.ActionNotPermittedException;
 import io.hohichh.marketplace.order.exception.ResourceNotFoundException;
+import io.hohichh.marketplace.order.exception.UnprocessableEntityException;
 import io.hohichh.marketplace.order.kafka.OrderProducer;
 import io.hohichh.marketplace.order.mapper.OrderItemMapper;
 import io.hohichh.marketplace.order.mapper.OrderMapper;
@@ -254,7 +255,7 @@ class OrderServiceTest {
     }
 
     @Test
-    void cancelOrder_shouldThrowActionNotPermittedException() {
+    void cancelOrder_shouldThrowUnprocessableEntityException() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order();
         setOrderId(order, orderId);
@@ -262,7 +263,7 @@ class OrderServiceTest {
 
         when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
 
-        assertThrows(ActionNotPermittedException.class,
+        assertThrows(UnprocessableEntityException.class,
                 () -> orderService.cancelOrder(orderId));
     }
 
