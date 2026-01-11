@@ -327,7 +327,7 @@ class OrderServiceTest {
         List<OrderDto> result = orderService.getOrdersByUserId(userId);
 
         assertEquals(1, result.size());
-        assertEquals(orderDto, result.get(0));
+        assertEquals(orderDto, result.getFirst());
     }
 
     @Test
@@ -345,6 +345,6 @@ class OrderServiceTest {
 
         assertNotNull(result);
         assertEquals(1, result.getTotalElements());
-        assertEquals(orderDto, result.getContent().get(0));
+        assertEquals(orderDto, result.getContent().getFirst());
     }
 }

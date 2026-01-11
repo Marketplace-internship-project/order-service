@@ -20,6 +20,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -79,7 +80,7 @@ class OrderAppTest extends AbstractApplicationTest {
         assertThat(createdOrder.userId()).isEqualTo(userId);
         assertThat(createdOrder.status()).isEqualTo(Status.PENDING);
         assertThat(createdOrder.orderItems()).hasSize(1);
-        assertThat(createdOrder.orderItems().get(0).pricePerUnit()).isEqualByComparingTo("100.00");
+        assertThat(createdOrder.orderItems().getFirst().pricePerUnit()).isEqualByComparingTo("100.00");
         assertThat(createdOrder.userDto()).isNotNull();
         assertThat(createdOrder.userDto().name()).isEqualTo("John");
     }
@@ -102,9 +103,9 @@ class OrderAppTest extends AbstractApplicationTest {
 
         // Assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().status()).isEqualTo(Status.SHIPPED);
+        assertThat(Objects.requireNonNull(response.getBody()).status()).isEqualTo(Status.SHIPPED);
         assertThat(response.getBody().userDto()).isNull();
-        assertThat(orderRepository.findById(orderId).get().getStatus()).isEqualTo(Status.SHIPPED);
+        assertThat(orderRepository.findById(orderId).orElseThrow().getStatus()).isEqualTo(Status.SHIPPED);
     }
 
     @Test
@@ -123,7 +124,7 @@ class OrderAppTest extends AbstractApplicationTest {
 
         // Assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
-        assertThat(orderRepository.findById(orderId).get().getStatus()).isEqualTo(Status.PENDING);
+        assertThat(orderRepository.findById(orderId).orElseThrow().getStatus()).isEqualTo(Status.PENDING);
     }
 
     @Test
@@ -142,7 +143,7 @@ class OrderAppTest extends AbstractApplicationTest {
 
         // Assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().userDto()).isNotNull();
+        assertThat(Objects.requireNonNull(response.getBody()).userDto()).isNotNull();
         assertThat(response.getBody().status()).isEqualTo(Status.CANCELLED);
     }
 
@@ -246,7 +247,7 @@ class OrderAppTest extends AbstractApplicationTest {
                 getAuthHeaders(userToken, items),
                 OrderWithItemsDto.class
         );
-        UUID orderId = createResponse.getBody().id();
+        UUID orderId = Objects.requireNonNull(createResponse.getBody()).id();
 
         // Act
         ResponseEntity<OrderWithItemsDto> getResponse = restTemplate.exchange(
@@ -258,7 +259,7 @@ class OrderAppTest extends AbstractApplicationTest {
 
         // Assert
         assertThat(getResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(getResponse.getBody().userDto()).isNotNull();
+        assertThat(Objects.requireNonNull(getResponse.getBody()).userDto()).isNotNull();
         assertThat(getResponse.getBody().id()).isEqualTo(orderId);
     }
 
@@ -271,7 +272,7 @@ class OrderAppTest extends AbstractApplicationTest {
                 getAuthHeaders(userToken, items),
                 OrderWithItemsDto.class
         );
-        UUID orderId = createResponse.getBody().id();
+        UUID orderId = Objects.requireNonNull(createResponse.getBody()).id();
 
         // Act
         String hackerToken = generateToken(UUID.randomUUID(), "USER");
@@ -296,7 +297,7 @@ class OrderAppTest extends AbstractApplicationTest {
 
         // Act
         ResponseEntity<List<OrderDto>> response = restTemplate.exchange(
-                "/v1/orders?user-id=" + userId, // Параметр запроса
+                "/v1/orders?user-id=" + userId,
                 HttpMethod.GET,
                 getAuthHeaders(userToken),
                 new org.springframework.core.ParameterizedTypeReference<List<OrderDto>>() {}
@@ -305,7 +306,7 @@ class OrderAppTest extends AbstractApplicationTest {
         // Assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).hasSize(2);
-        assertThat(response.getBody().get(0).userId()).isEqualTo(userId);
+        assertThat(response.getBody().getFirst().userId()).isEqualTo(userId);
     }
 
     @Test
@@ -386,8 +387,8 @@ class OrderAppTest extends AbstractApplicationTest {
 
         // Assert
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(response.getBody().getTotalElements()).isEqualTo(1);
-        assertThat(response.getBody().getContent().get(0).id()).isEqualTo(orderId);
+        assertThat(Objects.requireNonNull(response.getBody()).getTotalElements()).isEqualTo(1);
+        assertThat(response.getBody().getContent().getFirst().id()).isEqualTo(orderId);
     }
 
     @Test
@@ -411,6 +412,6 @@ class OrderAppTest extends AbstractApplicationTest {
                 getAuthHeaders(token, items),
                 OrderWithItemsDto.class
         );
-        return response.getBody().id();
+        return Objects.requireNonNull(response.getBody()).id();
     }
 }
