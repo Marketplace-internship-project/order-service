@@ -6,6 +6,7 @@ import io.hohichh.marketplace.order.dto.item.NewOrderItemDto;
 import io.hohichh.marketplace.order.dto.product.ProductDto;
 import io.hohichh.marketplace.order.exception.ActionNotPermittedException;
 import io.hohichh.marketplace.order.exception.ResourceNotFoundException;
+import io.hohichh.marketplace.order.exception.UnprocessableEntityException;
 import io.hohichh.marketplace.order.kafka.OrderProducer;
 import io.hohichh.marketplace.order.mapper.*;
 import io.hohichh.marketplace.order.model.OrderItem;
@@ -159,7 +160,7 @@ public class OrderServiceImpl implements OrderService {
         if(order.getStatus().equals(Status.PENDING)){
             order.setStatus(Status.CANCELLED);
         }else {
-            throw new ActionNotPermittedException("Order status is not PENDING");
+            throw new UnprocessableEntityException("Order status is not PENDING");
         }
 
         Order savedOrder = orderRepository.save(order);

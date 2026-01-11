@@ -148,7 +148,7 @@ class OrderAppTest extends AbstractApplicationTest {
     }
 
     @Test
-    void cancelOrder_shouldThrowConflict_WhenStatusNotPending() {
+    void cancelOrder_shouldThrowUnprocessableEntity_WhenStatusNotPending() {
         // Arrange
         Order order = new Order();
         order.setUserId(userId);
@@ -176,7 +176,7 @@ class OrderAppTest extends AbstractApplicationTest {
         );
 
         // Assert
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
         Order orderInDb = orderRepository.findById(savedOrder.getId()).orElseThrow();
         assertThat(orderInDb.getStatus()).isEqualTo(Status.SHIPPED);
     }
