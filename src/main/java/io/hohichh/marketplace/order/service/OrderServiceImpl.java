@@ -13,6 +13,7 @@ import io.hohichh.marketplace.order.model.OrderItem;
 import io.hohichh.marketplace.order.model.order.*;
 import io.hohichh.marketplace.order.repository.*;
 import io.hohichh.marketplace.order.dto.event.OrderCreatedEvent;
+import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,5 +1,6 @@
 package io.hohichh.marketplace.order.controller;
 
+import io.hohichh.marketplace.order.dto.CreateOrderRequest;
 import io.hohichh.marketplace.order.dto.NewStatusOrderDto;
 import io.hohichh.marketplace.order.dto.OrderDto;
 import io.hohichh.marketplace.order.dto.OrderWithItemsDto;
@@ -20,6 +21,7 @@ import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 
+
 @RestController
 @RequestMapping("/v1/orders")
 @AllArgsConstructor
@@ -30,10 +32,10 @@ public class RestOrderController {
 
     @PostMapping
     public ResponseEntity<OrderWithItemsDto> createOrder
-            (@RequestBody List<NewOrderItemDto> items) {
+            (@Valid @RequestBody CreateOrderRequest request) {
         log.debug("Received POST request to create order");
 
-        OrderWithItemsDto order = orderService.createOrder(items);
+        OrderWithItemsDto order = orderService.createOrder(request.items());
 
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()
